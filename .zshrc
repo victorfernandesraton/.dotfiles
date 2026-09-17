@@ -367,3 +367,17 @@ if [ -d "$FNM_PATH" ]; then
   export PATH="$FNM_PATH:$PATH"
   eval "$(fnm env --shell zsh)"
 fi
+# zed
+export LOCAL_NOTEBOOK_DEV=1
+
+# Added by flyctl installer
+export FLYCTL_INSTALL="/home/v_raton/.fly"
+export PATH="$FLYCTL_INSTALL/bin:$PATH"
+
+
+export DEBFULLNAME="Victor Raton"
+export DEBEMAIL="vfbraton@gmail.com"
+export TMPDIR="/var/tmp"
+
+
+export PATH="$HOME/dart-sdk/flutter/bin:$PATH"
