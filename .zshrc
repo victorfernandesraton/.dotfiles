@@ -1148,3 +1148,6 @@ export TMPDIR="/var/tmp"
 
 
 export PATH="$HOME/dart-sdk/flutter/bin:$PATH"
+
+# opencode
+export PATH=/home/v_raton/.opencode/bin:$PATH
