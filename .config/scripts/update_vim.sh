@@ -4,6 +4,8 @@ set -euo pipefail
 DIR="${HOME}/git/personal/neovim"
 # Branch de release: contém backports pós-tag que ainda não geraram release.
 BRANCH="release-0.12"
+# Guarda o SHA compilado para pular builds desnecessários. Apague este arquivo para forçar o build.
+STATE_FILE="${HOME}/.cache/nvim-last-build-commit"
 
 cd "$DIR" || {
   echo "Diretório não encontrado: $DIR" >&2
@@ -16,8 +18,18 @@ if [[ -n "$(git status --porcelain)" ]]; then
   exit 1
 fi
 
-# Busca e seleciona o branch de release; não faz pull de stable/nightly/master.
+# Busca o branch de release; não faz pull de stable/nightly/master.
 git fetch --force origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
+
+UPSTREAM_SHA="$(git rev-parse "origin/${BRANCH}")"
+
+# Pula o build se nenhum commit novo chegou desde a última compilação bem-sucedida.
+LAST_SHA="$(cat "${STATE_FILE}" 2>/dev/null || true)"
+if [[ -n "${LAST_SHA}" && "${LAST_SHA}" == "${UPSTREAM_SHA}" ]]; then
+  echo "Nada para atualizar: já compilado a partir de ${UPSTREAM_SHA:0:10} (${BRANCH})."
+  exit 0
+fi
+
 git checkout --detach "origin/${BRANCH}"
 
 # Remove build e dependências em cache da versão anterior.
@@ -56,4 +68,8 @@ if [[ ! -f "$PACKAGE" ]]; then
 fi
 
 sudo dpkg -i "$PACKAGE"
+
+# Registra o commit compilado para pular builds redundantes em execuções futuras.
+mkdir -p "${STATE_FILE:h}"
+echo "${UPSTREAM_SHA}" > "${STATE_FILE}"
 
